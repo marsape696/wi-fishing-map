@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wisconsin Fishing Map — Sheboygan, Pelican Lake & Lake Metonga</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    html, body, #map {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .top-bar {
+      position: absolute;
+      top: 12px;
+      left: 54px;
+      z-index: 1000;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      font-size: 13px;
+    }
+    .top-bar a {
+      background: #0ea5e9;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .top-bar a:hover {
+      background: #0284c7;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <span><strong>WI Fishing Map</strong> • Sheboygan, Pelican &amp; Metonga</span>
+    <a id="conditions-link" href="https://sites.google.com/view/where-to-fish-sheboygan" target="_blank" rel="noopener">Conditions</a>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map").setView([45.35, -88.95], 7);
+
+    // Keyless OpenStreetMap basemap
+    const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    // NOAA ENC / Maritime overlay (works for coastal / Lake Michigan waters)
+    const noaaEnc = L.tileLayer(
+      "https://tileservice.charts.noaa.gov/tiles/50000_1/{z}/{x}/{y}.png",
+      {
+        maxZoom: 18,
+        opacity: 0.65,
+        attribution: "NOAA ENC"
+      }
+    ).addTo(map);
+
+    async function loadLayers() {
+      const [lakesRes, spotsRes] = await Promise.all([
+        fetch("./pelican_and_metonga.geojson"),
+        fetch("./pelican_metonga_hotspots.geojson")
+      ]);
+      const lakesGeoJson = await lakesRes.json();
+      const spotsGeoJson = await spotsRes.json();
+
+      const inlandLakesLayer = L.geoJSON(lakesGeoJson, {
+        style: (feature) => {
+          const isPelican = String(feature.properties.QUERY_WBIC) === "1579900";
+          return {
+            color: isPelican ? "#22c55e" : "#38bdf8",
+            weight: 2.5,
+            fillColor: isPelican ? "#22c55e" : "#38bdf8",
+            fillOpacity: 0.16
+          };
+        },
+        onEachFeature: (feature, layer) => {
+          const p = feature.properties;
+          const name = p.WATERBODY_ROW_NAME || "Lake";
+          const wbic = p.QUERY_WBIC || p.WATERBODY_WBIC || "";
+          const extra = String(wbic) === "1579900"
+            ? '<br><a href="https://webapp.i-boating.net/" target="_blank" rel="noopener">Open i-Boating (Hi-Res/Sonar Bathymetry)</a>'
+            : "";
+          layer.bindPopup(`<strong>${name}</strong> (WBIC ${wbic})${extra}`);
+        }
+      }).addTo(map);
+
+      const inlandHotspotsLayer = L.geoJSON(spotsGeoJson, {
+        pointToLayer: (feature, latlng) => {
+          const isLanding = feature.properties.kind === "landing";
+          const isPelican = String(feature.properties.wbic) === "1579900";
+          return L.circleMarker(latlng, {
+            radius: isLanding ? 7 : 9,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: isLanding ? "#f59e0b" : (isPelican ? "#10b981" : "#38bdf8"),
+            fillOpacity: 0.92
+          });
+        },
+        onEachFeature: (feature, marker) => {
+          const p = feature.properties;
+          const speciesText = Array.isArray(p.species) ? p.species.join(", ") : p.species;
+          marker.bindPopup(
+            `<strong>${p.name}</strong><br>` +
+            `${p.lake} (WBIC ${p.wbic}) • <em>${p.kind}</em><br>` +
+            `Depth: ${p.depth_range}<br>` +
+            `Structure: ${p.structure}<br>` +
+            `Species: ${speciesText}<br>` +
+            `${p.notes}`
+          );
+        }
+      }).addTo(map);
+
+      const overlays = {
+        "NOAA ENC Overlay": noaaEnc,
+        "Inland Lakes (Pelican & Metonga)": inlandLakesLayer,
+        "Inland Hotspots & Landings": inlandHotspotsLayer
+      };
+      L.control.layers({ "OpenStreetMap": osm }, overlays, { collapsed: false }).addTo(map);
+
+      if (inlandLakesLayer.getBounds().isValid()) {
+        map.fitBounds(inlandLakesLayer.getBounds().pad(0.25));
+      }
+    }
+
+    loadLayers().catch((err) => {
+      console.error("Failed to load GeoJSON layers:", err);
+      alert("Could not load local GeoJSON files. Make sure pelican_and_metonga.geojson and pelican_metonga_hotspots.geojson are in the same folder as index.html.");
+    });
+  </script>
+</body>
+</html>

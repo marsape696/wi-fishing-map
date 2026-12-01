@@ -1,0 +1,157 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-89.2050, 45.5420]
+      },
+      "properties": {
+        "id": "pelican-main-basin",
+        "name": "Pelican Lake Main Basin & Humps",
+        "lake": "Pelican Lake",
+        "wbic": "1579900",
+        "county": "Oneida",
+        "kind": "hotspot",
+        "depth_range": "12-39 ft",
+        "structure": "Submerged humps, points, and sand/gravel/muck weedlines",
+        "species": ["Walleye", "Northern Pike", "Muskellunge", "Yellow Perch", "Smallmouth Bass"],
+        "notes": "Drift or slow-troll weed edges and basin humps with 12-14 lb mono/copolymer; low clarity water."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-89.1985, 45.5069]
+      },
+      "properties": {
+        "id": "pelican-south-weedlines",
+        "name": "Pelican Lake South Basin Weedlines & Drop-Offs",
+        "lake": "Pelican Lake",
+        "wbic": "1579900",
+        "county": "Oneida",
+        "kind": "hotspot",
+        "depth_range": "6-22 ft",
+        "structure": "Shallow-to-mid-depth drop-offs and cabbage/coontail weed edges",
+        "species": ["Northern Pike", "Largemouth Bass", "Muskellunge", "Panfish"],
+        "notes": "Work weedlines and breaklines along the main south basin."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-89.2008, 45.5190]
+      },
+      "properties": {
+        "id": "pelican-canoe-access",
+        "name": "Pelican Lake Canoe Access (Chicago Point Dr area)",
+        "lake": "Pelican Lake",
+        "wbic": "1579900",
+        "county": "Oneida",
+        "kind": "landing",
+        "depth_range": "Shallow launch",
+        "structure": "Public canoe/small-boat access point",
+        "species": ["Northern Pike", "Largemouth Bass", "Panfish"],
+        "notes": "Small-craft launch option for shallow bays and weed pockets."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-89.1921, 45.5047]
+      },
+      "properties": {
+        "id": "pelican-cth-q-area",
+        "name": "Pelican Lake CTH Q / Keelers Area Landing Zone",
+        "lake": "Pelican Lake",
+        "wbic": "1579900",
+        "county": "Oneida",
+        "kind": "landing",
+        "depth_range": "Launch / shoreline transition",
+        "structure": "Public boat access corridor near CTH Q",
+        "species": ["Walleye", "Northern Pike", "Muskellunge", "Panfish"],
+        "notes": "Convenient launch reference near south-side access and i-Boating Pelican Lake view."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-88.9041, 45.5409]
+      },
+      "properties": {
+        "id": "metonga-deep-basin",
+        "name": "Lake Metonga Deep Basin & Mid-Depth Drop-Offs",
+        "lake": "Lake Metonga",
+        "wbic": "394400",
+        "county": "Forest",
+        "kind": "hotspot",
+        "depth_range": "25-79 ft",
+        "structure": "Deep basin transitions and steep drop-offs in clear water",
+        "species": ["Yellow Perch", "Walleye", "Smallmouth Bass"],
+        "notes": "Target mid-depth breaks and deep edges where fish stage in clear water (max ~79 ft)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-88.9034, 45.5419]
+      },
+      "properties": {
+        "id": "metonga-rock-gravel-bars",
+        "name": "Lake Metonga Sand, Gravel & Rock Littoral Zones",
+        "lake": "Lake Metonga",
+        "wbic": "394400",
+        "county": "Forest",
+        "kind": "hotspot",
+        "depth_range": "8-28 ft",
+        "structure": "Sand, gravel, and rock points/bars transitioning to deeper basin",
+        "species": ["Smallmouth Bass", "Largemouth Bass", "Northern Pike", "Yellow Perch"],
+        "notes": "Probe rocky points and gravel drop-offs early/late in clear water."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-88.89725, 45.55907]
+      },
+      "properties": {
+        "id": "metonga-north-access",
+        "name": "Lake Metonga North Access (City Beach)",
+        "lake": "Lake Metonga",
+        "wbic": "394400",
+        "county": "Forest",
+        "kind": "landing",
+        "depth_range": "Public boat ramp",
+        "structure": "City Beach north public boat landing near Crandon",
+        "species": ["Yellow Perch", "Smallmouth Bass", "Walleye", "Northern Pike"],
+        "notes": "North-end boat launch access on Lake Metonga."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-88.9015, 45.5245]
+      },
+      "properties": {
+        "id": "metonga-south-access",
+        "name": "Lake Metonga South Access (County Park)",
+        "lake": "Lake Metonga",
+        "wbic": "394400",
+        "county": "Forest",
+        "kind": "landing",
+        "depth_range": "Public boat ramp",
+        "structure": "County Park south public boat landing",
+        "species": ["Walleye", "Yellow Perch", "Largemouth Bass", "Northern Pike"],
+        "notes": "South-end boat launch reference for deep basin and south shoreline access."
+      }
+    }
+  ]
+}
