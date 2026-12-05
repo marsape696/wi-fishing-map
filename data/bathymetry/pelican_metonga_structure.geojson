@@ -1,0 +1,275 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Pelican Lake",
+        "feature": "Main Central Basin (30-39 ft)",
+        "depth_ft": "30-39 ft",
+        "bottom": "Soft Muck / Silt",
+        "species": "Summer Walleye, Suspended Crappie, Musky"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -89.205,
+              45.508
+            ],
+            [
+              -89.188,
+              45.512
+            ],
+            [
+              -89.182,
+              45.501
+            ],
+            [
+              -89.196,
+              45.495
+            ],
+            [
+              -89.208,
+              45.5
+            ],
+            [
+              -89.205,
+              45.508
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Pelican Lake",
+        "feature": "North-Central Rock/Gravel Hump",
+        "depth_ft": "12-18 ft (drops to 32 ft)",
+        "bottom": "Rock & Coarse Gravel",
+        "species": "Walleye, Smallmouth Bass, Musky"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -89.199,
+              45.516
+            ],
+            [
+              -89.192,
+              45.517
+            ],
+            [
+              -89.191,
+              45.513
+            ],
+            [
+              -89.198,
+              45.512
+            ],
+            [
+              -89.199,
+              45.516
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Pelican Lake",
+        "feature": "Guthrie / Southeast Weed Flat & Drop-Off",
+        "depth_ft": "6-14 ft cabbage edge",
+        "bottom": "Sand & Gravel",
+        "species": "Largemouth Bass, Northern Pike, Bluegill"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -89.18,
+              45.493
+            ],
+            [
+              -89.168,
+              45.494
+            ],
+            [
+              -89.169,
+              45.487
+            ],
+            [
+              -89.181,
+              45.488
+            ],
+            [
+              -89.18,
+              45.493
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Pelican Lake",
+        "feature": "West Bay Sand/Gravel Bar",
+        "depth_ft": "8-16 ft",
+        "bottom": "40% Sand / 20% Gravel",
+        "species": "Walleye (dawn/dusk), Perch"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -89.222,
+            45.505
+          ],
+          [
+            -89.214,
+            45.502
+          ],
+          [
+            -89.209,
+            45.498
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Lake Metonga",
+        "feature": "Deep Central Trench (60-79 ft)",
+        "depth_ft": "60-79 ft",
+        "bottom": "Marl / Silt Basin",
+        "species": "Deep Cisco/Forage Suspension, Trophy Walleye"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -88.918,
+              45.545
+            ],
+            [
+              -88.906,
+              45.545
+            ],
+            [
+              -88.905,
+              45.526
+            ],
+            [
+              -88.917,
+              45.526
+            ],
+            [
+              -88.918,
+              45.545
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Lake Metonga",
+        "feature": "Mid-Depth Breakline (25-45 ft)",
+        "depth_ft": "25-45 ft",
+        "bottom": "Sand & Gravel Transition",
+        "species": "Trolling Walleye & Smallmouth Bass"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -88.923,
+              45.552
+            ],
+            [
+              -88.901,
+              45.552
+            ],
+            [
+              -88.9,
+              45.518
+            ],
+            [
+              -88.922,
+              45.518
+            ],
+            [
+              -88.923,
+              45.552
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Lake Metonga",
+        "feature": "North Sand/Gravel Bar & Point",
+        "depth_ft": "8-18 ft sharp drop",
+        "bottom": "Hard Sand & Gravel",
+        "species": "Walleye, Smallmouth Bass"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -88.917,
+            45.559
+          ],
+          [
+            -88.912,
+            45.554
+          ],
+          [
+            -88.908,
+            45.551
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "lake": "Lake Metonga",
+        "feature": "South Bay Gravel Shelf & Weed Edge",
+        "depth_ft": "6-15 ft",
+        "bottom": "Sand / Gravel / Sparse Weed",
+        "species": "Smallmouth Bass, Panfish, Northern Pike"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -88.919,
+            45.514
+          ],
+          [
+            -88.911,
+            45.516
+          ],
+          [
+            -88.903,
+            45.514
+          ]
+        ]
+      }
+    }
+  ]
+}

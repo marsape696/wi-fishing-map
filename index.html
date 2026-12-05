@@ -19,125 +19,297 @@
       left: 54px;
       z-index: 1000;
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
       padding: 8px 12px;
       border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
       font-size: 13px;
     }
-    .top-bar a {
-      background: #0ea5e9;
-      color: #ffffff;
+    .top-bar button, .top-bar a {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
       text-decoration: none;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
       font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
     }
-    .top-bar a:hover {
+    .top-bar button:hover {
+      background: #334155;
+    }
+    .top-bar a#conditions-link {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+    .top-bar a#conditions-link:hover {
       background: #0284c7;
+    }
+    .sounding-label {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 10px;
+      text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff;
     }
   </style>
 </head>
 <body>
   <div class="top-bar">
-    <span><strong>WI Fishing Map</strong> • Sheboygan, Pelican &amp; Metonga</span>
+    <span><strong>WI Fishing Map</strong></span>
+    <button type="button" onclick="flyToZone('sheboygan')">Sheboygan</button>
+    <button type="button" onclick="flyToZone('pelican')">Pelican Lake</button>
+    <button type="button" onclick="flyToZone('metonga')">Lake Metonga</button>
     <a id="conditions-link" href="https://sites.google.com/view/where-to-fish-sheboygan" target="_blank" rel="noopener">Conditions</a>
   </div>
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const map = L.map("map").setView([45.35, -88.95], 7);
+    const map = L.map("map").setView([45.35, -88.95], 8);
 
-    // Keyless OpenStreetMap basemap
+    // Base maps
     const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
-    // NOAA ENC / Maritime overlay (works for coastal / Lake Michigan waters)
+    const satellite = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      }
+    );
+
+    // NOAA ENC Maritime Chart Tiles (Lake Michigan)
     const noaaEnc = L.tileLayer(
       "https://tileservice.charts.noaa.gov/tiles/50000_1/{z}/{x}/{y}.png",
       {
         maxZoom: 18,
-        opacity: 0.65,
+        opacity: 0.6,
         attribution: "NOAA ENC"
       }
     ).addTo(map);
 
+    const zoneBounds = {
+      sheboygan: L.latLngBounds([[43.732, -87.735], [43.769, -87.666]])
+    };
+
+    function flyToZone(key) {
+      if (zoneBounds[key] && zoneBounds[key].isValid()) {
+        map.fitBounds(zoneBounds[key].pad(0.08));
+      }
+    }
+
+    async function safeJson(url) {
+      try {
+        const res = await fetch(url);
+        return res.ok ? await res.json() : null;
+      } catch {
+        return null;
+      }
+    }
+
     async function loadLayers() {
-      const [lakesRes, spotsRes] = await Promise.all([
-        fetch("./pelican_and_metonga.geojson"),
-        fetch("./pelican_metonga_hotspots.geojson")
+      const [
+        lakesGeoJson,
+        spotsGeoJson,
+        structGeoJson,
+        shebContours,
+        shebSoundings,
+        shebPiers,
+        shebFlowlines
+      ] = await Promise.all([
+        safeJson("./pelican_and_metonga.geojson"),
+        safeJson("./pelican_metonga_hotspots.geojson"),
+        safeJson("./data/bathymetry/pelican_metonga_structure.geojson"),
+        safeJson("./data/noaa/us5wi32a_contours.geojson"),
+        safeJson("./data/noaa/us5wi32a_soundings.geojson"),
+        safeJson("./data/noaa/us5wi32a_piers_structures.geojson"),
+        safeJson("./data/wdnr/sheboygan_5k_flowlines.geojson")
       ]);
-      const lakesGeoJson = await lakesRes.json();
-      const spotsGeoJson = await spotsRes.json();
-
-      const inlandLakesLayer = L.geoJSON(lakesGeoJson, {
-        style: (feature) => {
-          const isPelican = String(feature.properties.QUERY_WBIC) === "1579900";
-          return {
-            color: isPelican ? "#22c55e" : "#38bdf8",
-            weight: 2.5,
-            fillColor: isPelican ? "#22c55e" : "#38bdf8",
-            fillOpacity: 0.16
-          };
-        },
-        onEachFeature: (feature, layer) => {
-          const p = feature.properties;
-          const name = p.WATERBODY_ROW_NAME || "Lake";
-          const wbic = p.QUERY_WBIC || p.WATERBODY_WBIC || "";
-          const extra = String(wbic) === "1579900"
-            ? '<br><a href="https://webapp.i-boating.net/" target="_blank" rel="noopener">Open i-Boating (Hi-Res/Sonar Bathymetry)</a>'
-            : "";
-          layer.bindPopup(`<strong>${name}</strong> (WBIC ${wbic})${extra}`);
-        }
-      }).addTo(map);
-
-      const inlandHotspotsLayer = L.geoJSON(spotsGeoJson, {
-        pointToLayer: (feature, latlng) => {
-          const isLanding = feature.properties.kind === "landing";
-          const isPelican = String(feature.properties.wbic) === "1579900";
-          return L.circleMarker(latlng, {
-            radius: isLanding ? 7 : 9,
-            color: "#ffffff",
-            weight: 2,
-            fillColor: isLanding ? "#f59e0b" : (isPelican ? "#10b981" : "#38bdf8"),
-            fillOpacity: 0.92
-          });
-        },
-        onEachFeature: (feature, marker) => {
-          const p = feature.properties;
-          const speciesText = Array.isArray(p.species) ? p.species.join(", ") : p.species;
-          marker.bindPopup(
-            `<strong>${p.name}</strong><br>` +
-            `${p.lake} (WBIC ${p.wbic}) • <em>${p.kind}</em><br>` +
-            `Depth: ${p.depth_range}<br>` +
-            `Structure: ${p.structure}<br>` +
-            `Species: ${speciesText}<br>` +
-            `${p.notes}`
-          );
-        }
-      }).addTo(map);
 
       const overlays = {
-        "NOAA ENC Overlay": noaaEnc,
-        "Inland Lakes (Pelican & Metonga)": inlandLakesLayer,
-        "Inland Hotspots & Landings": inlandHotspotsLayer
+        "NOAA ENC Tile Chart": noaaEnc
       };
-      L.control.layers({ "OpenStreetMap": osm }, overlays, { collapsed: false }).addTo(map);
 
-      if (inlandLakesLayer.getBounds().isValid()) {
-        map.fitBounds(inlandLakesLayer.getBounds().pad(0.25));
+      // 1. Inland Lake Shorelines + Georeferenced WI DNR Bathymetric Contour Overlays
+      const dnrContourGroup = L.layerGroup().addTo(map);
+
+      if (lakesGeoJson) {
+        const inlandLakesLayer = L.geoJSON(lakesGeoJson, {
+          style: (feature) => {
+            const wbic = String(feature.properties.QUERY_WBIC || feature.properties.WATERBODY_WBIC || "");
+            const isPelican = wbic === "1579900";
+            return {
+              color: isPelican ? "#22c55e" : "#38bdf8",
+              weight: 2.5,
+              fillColor: isPelican ? "#22c55e" : "#38bdf8",
+              fillOpacity: 0.08
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties;
+            const name = p.WATERBODY_ROW_NAME || p.OFFICIAL_NAME || "Lake";
+            const wbic = String(p.QUERY_WBIC || p.WATERBODY_WBIC || "");
+            const b = layer.getBounds();
+
+            if (wbic === "1579900" && b.isValid()) {
+              zoneBounds.pelican = b;
+              L.imageOverlay("./data/bathymetry/pelican_1579900_dnr_contour.png", b, {
+                opacity: 0.78,
+                interactive: false
+              }).addTo(dnrContourGroup);
+            } else if (wbic === "394400" && b.isValid()) {
+              zoneBounds.metonga = b;
+              L.imageOverlay("./data/bathymetry/metonga_394400_dnr_contour.png", b, {
+                opacity: 0.78,
+                interactive: false
+              }).addTo(dnrContourGroup);
+            }
+
+            layer.bindPopup(
+              `<strong>${name}</strong> (WBIC ${wbic})<br>` +
+              `<a href="https://apps.dnr.wi.gov/lakes/lakepages/LakeDetail.aspx?wbic=${wbic}" target="_blank" rel="noopener">WI DNR Official Lake &amp; Contour Page</a><br>` +
+              `<a href="https://www.genesismaps.com/SocialMap" target="_blank" rel="noopener">C-MAP Genesis (1-ft Contours &amp; Bottom Hardness)</a><br>` +
+              `<a href="https://maps.garmin.com/en-US/marine" target="_blank" rel="noopener">Garmin Navionics SonarChart&trade;</a>`
+            );
+          }
+        }).addTo(map);
+
+        overlays["Inland Lake Shorelines"] = inlandLakesLayer;
+        overlays["WI DNR Bathymetric Contour Charts"] = dnrContourGroup;
+      }
+
+      // 2. Pelican & Metonga Underwater Structure, Bars & Basins
+      if (structGeoJson) {
+        const structureLayer = L.geoJSON(structGeoJson, {
+          style: (feature) => {
+            const depth = String(feature.properties.depth_ft || "");
+            const isDeep = depth.includes("60-79") || depth.includes("30-39");
+            const isBar = feature.geometry.type === "LineString";
+            return {
+              color: isBar ? "#f97316" : (isDeep ? "#1d4ed8" : "#0284c7"),
+              weight: isBar ? 4 : 1.5,
+              dashArray: isBar ? "6, 4" : null,
+              fillColor: isDeep ? "#1e3a8a" : "#0ea5e9",
+              fillOpacity: isDeep ? 0.28 : 0.16
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties;
+            layer.bindPopup(
+              `<strong>${p.feature}</strong><br>` +
+              `${p.lake} • Depth: <strong>${p.depth_ft}</strong><br>` +
+              `Bottom: ${p.bottom}<br>` +
+              `Target Species: ${p.species}`
+            );
+          }
+        }).addTo(map);
+        overlays["Inland Underwater Structure & Basins"] = structureLayer;
+      }
+
+      // 3. Inland Fishing Hotspots & Boat Landings
+      if (spotsGeoJson) {
+        const inlandHotspotsLayer = L.geoJSON(spotsGeoJson, {
+          pointToLayer: (feature, latlng) => {
+            const isLanding = feature.properties.kind === "landing";
+            const isPelican = String(feature.properties.wbic) === "1579900";
+            return L.circleMarker(latlng, {
+              radius: isLanding ? 7 : 9,
+              color: "#ffffff",
+              weight: 2,
+              fillColor: isLanding ? "#f59e0b" : (isPelican ? "#10b981" : "#38bdf8"),
+              fillOpacity: 0.92
+            });
+          },
+          onEachFeature: (feature, marker) => {
+            const p = feature.properties;
+            const speciesText = Array.isArray(p.species) ? p.species.join(", ") : p.species;
+            marker.bindPopup(
+              `<strong>${p.name}</strong><br>` +
+              `${p.lake} (WBIC ${p.wbic}) • <em>${p.kind}</em><br>` +
+              `Depth: ${p.depth_range}<br>` +
+              `Structure: ${p.structure}<br>` +
+              `Species: ${speciesText}<br>` +
+              `${p.notes}`
+            );
+          }
+        }).addTo(map);
+        overlays["Inland Hotspots & Landings"] = inlandHotspotsLayer;
+      }
+
+      // 4. Sheboygan Harbor High-Res NOAA Bathymetry (US5WI32A) & WDNR 5k Hydro
+      if (shebContours || shebSoundings || shebPiers || shebFlowlines) {
+        const shebGroup = L.layerGroup().addTo(map);
+
+        if (shebContours) {
+          L.geoJSON(shebContours, {
+            style: { color: "#0284c7", weight: 1.5, opacity: 0.85 },
+            onEachFeature: (f, l) => {
+              if (f.properties.VALDCO_ft != null) {
+                l.bindPopup(`Sheboygan Depth Contour: <strong>${f.properties.VALDCO_ft} ft</strong>`);
+              }
+            }
+          }).addTo(shebGroup);
+        }
+
+        if (shebPiers) {
+          L.geoJSON(shebPiers, {
+            style: { color: "#dc2626", weight: 2.5, fillColor: "#ef4444", fillOpacity: 0.35 }
+          }).addTo(shebGroup);
+        }
+
+        if (shebFlowlines) {
+          L.geoJSON(shebFlowlines, {
+            style: { color: "#0ea5e9", weight: 2, opacity: 0.85 }
+          }).addTo(shebGroup);
+        }
+
+        if (shebSoundings) {
+          L.geoJSON(shebSoundings, {
+            pointToLayer: (f, latlng) => {
+              const ft = f.properties.depth_ft;
+              return L.circleMarker(latlng, {
+                radius: 3,
+                color: "#0369a1",
+                weight: 1,
+                fillColor: "#38bdf8",
+                fillOpacity: 0.85
+              }).bindTooltip(ft != null ? `${ft}` : "", {
+                permanent: false,
+                direction: "top",
+                className: "sounding-label"
+              }).bindPopup(`NOAA Sounding: <strong>${ft} ft</strong> (${f.properties.depth_m} m)`);
+            }
+          }).addTo(shebGroup);
+        }
+
+        overlays["Sheboygan Harbor Bathymetry & 5k Hydro"] = shebGroup;
+      }
+
+      L.control.layers(
+        { "OpenStreetMap": osm, "Satellite (Esri Imagery)": satellite },
+        overlays,
+        { collapsed: false }
+      ).addTo(map);
+
+      if (zoneBounds.pelican && zoneBounds.metonga) {
+        map.fitBounds(zoneBounds.pelican.extend(zoneBounds.metonga).pad(0.2));
       }
     }
 
     loadLayers().catch((err) => {
       console.error("Failed to load GeoJSON layers:", err);
-      alert("Could not load local GeoJSON files. Make sure pelican_and_metonga.geojson and pelican_metonga_hotspots.geojson are in the same folder as index.html.");
     });
   </script>
 </body>
