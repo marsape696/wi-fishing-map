@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "okf-fishing": {
+      "command": "okf",
+      "args": [
+        "mcp",
+        "C:\\Users\\peter\\Projects\\wi-fishing-map\\knowledge"
+      ]
+    },
+    "firecrawl": {
+      "httpUrl": "https://mcp.firecrawl.dev/v2/mcp"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Security, environment overrides & backups (system hardening)
+.env
+.env.*
+*.bak
+*.tmp
+*.log
+*secret*
+*credential*
+*token*
+*.bak_*
+*.pdf
+*.000
